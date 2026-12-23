@@ -67,9 +67,18 @@ def build_recipe():
     return "\n".join(lines) + "\n"
 
 
+def check_text(text):
+    """Guard the brief: length cap, curing time and patch-test warning."""
+    assert 1 <= len(text) <= 1000, f"entry is {len(text)} characters"
+    for phrase in ("100 g", "Macerate 4 weeks", "Patch test", "24 h"):
+        assert phrase in text, f"entry is missing: {phrase}"
+    for note in REQUIRED_NOTES:
+        assert note in text, f"entry never mentions {note}"
+
+
 def main():
     text = build_recipe()
-    assert 1 <= len(text) <= 1000, f"entry is {len(text)} characters"
+    check_text(text)
     import os
 
     os.makedirs("/output", exist_ok=True)
