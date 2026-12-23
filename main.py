@@ -45,11 +45,23 @@ SAFETY = (
 )
 
 
+REQUIRED_NOTES = (
+    "sandalwood", "cardamom", "iris", "violet",
+    "ambrox", "leather", "papyrus", "cedar",
+)
+CARRIERS = ("perfumer's alcohol (190-proof)", "distilled water")
+
+
 def build_recipe():
     total = round(sum(grams for _, grams in FORMULA), 10)
     assert total == 100.0, f"formula sums to {total} g, not 100 g"
+    names = " ".join(name for name, _ in FORMULA)
+    missing = [note for note in REQUIRED_NOTES if note not in names]
+    assert not missing, f"formula is missing notes: {missing}"
+    scent = sum(grams for name, grams in FORMULA if name not in CARRIERS)
     weighed = "; ".join(f"{name} {grams:.1f}g" for name, grams in FORMULA)
-    lines = [TITLE, "", INTRO, "", f"Weigh: {weighed}. Total 100.0g (16% scent).", ""]
+    lines = [TITLE, "", INTRO, "",
+             f"Weigh: {weighed}. Total 100.0g ({scent:.0f}% scent).", ""]
     lines += STEPS
     lines += ["", SAFETY]
     return "\n".join(lines) + "\n"
